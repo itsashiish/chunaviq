@@ -8,6 +8,7 @@ import { Pool } from "./engine/pool";
 import { verifyReceipt, verifyRecord, type Report } from "./engine/verifier";
 import type { WireCtx } from "./engine/worker";
 import { Checks, InkMark, Progress, short, Symbol, tick } from "./ui/parts";
+import { Bar, Cursor, QuietFooter, useLights } from "./oglic/kit";
 import { Evidence } from "./pages/Evidence";
 import { Law } from "./pages/Law";
 import { Methods } from "./pages/Methods";
@@ -27,6 +28,13 @@ const METHODS: { id: AuthMethod; title: string; how: string }[] = [
   { id: "pan", title: "PAN + OTP + face", how: "PAN only proves you know a number, name and birth date, so it also needs a code to the mobile on the electoral roll and a face match to the roll photograph." },
 ];
 
+const PAGES = [
+  ["demo", "#/", "Demo"],
+  ["methods", "#/methods", "How it works"],
+  ["law", "#/law", "The law needed"],
+  ["evidence", "#/evidence", "Evidence"],
+] as const;
+
 function useRoute() {
   const [route, setRoute] = useState(() => (typeof location !== "undefined" ? location.hash : ""));
   useEffect(() => {
@@ -42,44 +50,41 @@ function useRoute() {
 
 export default function App() {
   const route = useRoute();
+  const lights = useLights("oglic-theme");
   const page = route.startsWith("#/methods") ? "methods" : route.startsWith("#/law") ? "law" : route.startsWith("#/evidence") ? "evidence" : "demo";
+  const links = (className?: string) =>
+    PAGES.map(([id, href, label]) => (
+      <a key={id} className={className} href={href} aria-current={page === id ? "page" : undefined}>
+        {label}
+      </a>
+    ));
   return (
-    <>
-      <div className="demo-strip" role="note">
-        Demo with synthetic voters, identities and candidates. Nothing here is a real election, and nothing leaves your browser.
-      </div>
-      <header className="top">
-        <a className="wordmark" href="#/" aria-label="ChunavIQ home">
-          <span className="deva" lang="hi">
-            चुनाव
-          </span>
-          <span className="latin">ChunavIQ</span>
-        </a>
-        <nav aria-label="Sections">
-          <a href="#/" aria-current={page === "demo" ? "page" : undefined}>
-            Demo
-          </a>
-          <a href="#/methods" aria-current={page === "methods" ? "page" : undefined}>
-            How it works
-          </a>
-          <a href="#/law" aria-current={page === "law" ? "page" : undefined}>
-            The law needed
-          </a>
-          <a href="#/evidence" aria-current={page === "evidence" ? "page" : undefined}>
-            Evidence
-          </a>
+    <div className="oglic">
+      <Bar name="ChunavIQ" lights={lights}>
+        {links("nav-in")}
+      </Bar>
+      <div className={`room room-${page === "law" ? "sun" : page === "evidence" ? "mint" : page === "methods" ? "lilac" : "sky"} head`}>
+        <div className="demo-strip" role="note">
+          Demo with synthetic voters, identities and candidates. Nothing here is a real election, and nothing leaves your browser.
+        </div>
+        <nav className="wrap nav-sm" aria-label="Sections">
+          {links()}
         </nav>
-      </header>
+      </div>
       {page === "methods" ? <Methods /> : page === "law" ? <Law /> : page === "evidence" ? <Evidence /> : <Demo />}
-      <footer>
-        ChunavIQ is a research prototype. It is not certified or authorised for any public election; in India only the Election Commission or a State
-        Election Commission, under laws made by Parliament or a State legislature, can authorise a voting method. See <a href="#/law">the law needed</a>.
-        <br />
-        <a href="https://doi.org/10.5281/zenodo.23447533">Paper (preprint), DOI 10.5281/zenodo.23447533</a> ·{" "}
-        <a href="https://github.com/itsashiish/chunaviq">Source code</a> ·{" "}
-        <a href="https://doi.org/10.5281/zenodo.23442948">Code archive, DOI 10.5281/zenodo.23442948</a>
-      </footer>
-    </>
+      <QuietFooter promise="Cast it. Check it. The whole election runs in this tab, and nothing is sent anywhere.">
+        <p>
+          ChunavIQ is a research prototype. It is not certified or authorised for any public election; in India only the Election Commission or a State
+          Election Commission, under laws made by Parliament or a State legislature, can authorise a voting method. See <a href="#/law">the law needed</a>.
+        </p>
+        <p>
+          <a href="https://doi.org/10.5281/zenodo.23447533">Paper (preprint), DOI 10.5281/zenodo.23447533</a> ·{" "}
+          <a href="https://github.com/itsashiish/chunaviq">Source code</a> ·{" "}
+          <a href="https://doi.org/10.5281/zenodo.23442948">Code archive, DOI 10.5281/zenodo.23442948</a>
+        </p>
+      </QuietFooter>
+      <Cursor />
+    </div>
   );
 }
 
@@ -146,6 +151,7 @@ function Demo() {
       setCounted(null);
       setTampers({});
       setStage(1);
+      setTimeout(() => document.getElementById("s1")?.scrollIntoView?.({ behavior: "smooth", block: "center" }));
     });
 
   const register = () =>
@@ -302,31 +308,41 @@ function Demo() {
   };
 
   // ------------------------------------------------------------------ render
-  const step = (n: number) => `step${stage > n ? " done" : ""}${stage < n ? " locked" : ""}`;
+  const step = (n: number) => `step${stage > n ? " done" : ""}${stage < n - 1 ? " locked" : ""}`;
   const results = e?.results as { counts: Record<string, number>; quorum: number[]; ballots: number; cast: number; winner: string | null; tied: string[]; nota_exceeds_winner: boolean } | undefined;
   const maxVotes = results ? Math.max(...Object.values(results.counts), 1) : 1;
   const realCasts = casts.filter((c) => c.receipt.seq >= 0);
   const myLast = realCasts[realCasts.length - 1];
 
   return (
-    <div className="layout">
-      <main>
-        <section className="hero">
-          <h1>Cast a secret ballot. Change it in private. Then check it was counted.</h1>
-          <p>
-            You are one of {ELIGIBLE} synthetic voters in an election that runs entirely in this browser tab. You prove who you are with a synthetic Aadhaar or
-            PAN, your vote is encrypted on your device, no single official can read it, and if someone watches you vote you can quietly vote again. Only your
-            last vote counts, and nobody can see which one that was.
-          </p>
-          <p>Takes about three minutes. Every step shows what each party actually saw.</p>
-          <div className="actions">
-            <button className="btn primary" onClick={start} disabled={busy}>
+    <main className="grow">
+      <section className="room room-sky">
+        <div className="wrap hero">
+          <div className="hero-say">
+            <p className="deva" lang="hi">
+              चुनाव
+            </p>
+            <h1 className="huge">
+              Cast a secret ballot. Change it in private. <em>Then check it was counted.</em>
+            </h1>
+            <p className="lede">
+              You are one of {ELIGIBLE} synthetic voters in an election that runs entirely in this browser tab. You prove who you are with a synthetic Aadhaar
+              or PAN, your vote is encrypted on your device, no single official can read it, and if someone watches you vote you can quietly vote again. Only
+              your last vote counts, and nobody can see which one that was.
+            </p>
+            <button className="btn" onClick={start} disabled={busy}>
               {stage === 0 ? "Start a demo election" : "Start a new election"}
             </button>
+            <p className="note">Takes about three minutes. Every step shows what each party actually saw.</p>
           </div>
-        </section>
+          <InkMark />
+        </div>
+      </section>
 
-        <div aria-live="polite">
+      <div className="room room-paper">
+      <div className="wrap layout">
+      <div className="steps">
+        <div className="live" aria-live="polite">
           {prog && <Progress {...prog} />}
           {error && (
             <p className="status FAIL" role="alert">
@@ -391,7 +407,7 @@ function Demo() {
             ))}
           </div>
           {stage === 1 && (
-            <button className="btn primary" onClick={register} disabled={busy}>
+            <button className="btn" onClick={register} disabled={busy}>
               Verify me and register this phone
             </button>
           )}
@@ -449,7 +465,7 @@ function Demo() {
             ))}
           </div>
           {stage === 2 && (
-            <button className="btn primary" onClick={encrypt} disabled={!choice || busy}>
+            <button className="btn" onClick={encrypt} disabled={!choice || busy}>
               Seal my ballot
             </button>
           )}
@@ -472,10 +488,10 @@ function Demo() {
           </p>
           {stage === 3 && (
             <div className="actions row">
-              <button className="btn" onClick={challenge} disabled={busy}>
+              <button className="btn btn-line" onClick={challenge} disabled={busy}>
                 Check my device
               </button>
-              <button className="btn primary" onClick={castVote} disabled={busy}>
+              <button className="btn" onClick={castVote} disabled={busy}>
                 Cast my vote
               </button>
             </div>
@@ -510,14 +526,14 @@ function Demo() {
                   <p>The coercer has left. Vote again for who you actually want:</p>
                   <div className="actions row">
                     {OPTIONS.map((o) => (
-                      <button key={o.id} className="btn small" onClick={() => revote(o.id)} disabled={busy}>
+                      <button key={o.id} className="btn btn-line btn-s" onClick={() => revote(o.id)} disabled={busy}>
                         Vote again: {o.name}
                       </button>
                     ))}
                   </div>
                   <p>
                     Or, if the coercer kept your phone:{" "}
-                    <button className="btn small" onClick={newPhone} disabled={busy}>
+                    <button className="btn btn-line btn-s" onClick={newPhone} disabled={busy}>
                       Re-register a new phone
                     </button>
                   </p>
@@ -537,7 +553,7 @@ function Demo() {
             vote at a polling station on polling day instead, which cancels their online ballot.
           </p>
           {stage === 4 && (
-            <button className="btn primary" onClick={crowd} disabled={busy || !realCasts.length || casts[casts.length - 1].receipt.seq < 0}>
+            <button className="btn" onClick={crowd} disabled={busy || !realCasts.length || casts[casts.length - 1].receipt.seq < 0}>
               Let {CROWD} voters vote
             </button>
           )}
@@ -551,7 +567,7 @@ function Demo() {
                       <b>{a.title}</b>
                       <small>{a.how}</small>
                     </span>
-                    <button className="btn small" onClick={() => tryAttack(a.id)} disabled={busy || stage > 5 || !!attacks[a.id]}>
+                    <button className="btn btn-line btn-s" onClick={() => tryAttack(a.id)} disabled={busy || stage > 5 || !!attacks[a.id]}>
                       {attacks[a.id] ? "Tried" : "Try it"}
                     </button>
                     {attacks[a.id] && (
@@ -577,7 +593,7 @@ function Demo() {
             three of the other four are enough.
           </p>
           {stage === 5 && (
-            <button className="btn primary" onClick={count} disabled={busy}>
+            <button className="btn" onClick={count} disabled={busy}>
               Close the polls and count
             </button>
           )}
@@ -614,7 +630,7 @@ function Demo() {
                       </td>
                       <td className="n">{results.counts[o.id]}</td>
                       <td style={{ width: "45%" }} aria-hidden="true">
-                        <div className="bar" style={{ width: `${(100 * results.counts[o.id]) / maxVotes}%` }} />
+                        <div className="votes" style={{ width: `${(100 * results.counts[o.id]) / maxVotes}%` }} />
                       </td>
                     </tr>
                   ))}
@@ -636,7 +652,7 @@ function Demo() {
             finalization proofs, the three shuffles, every decryption, and that the counted ballots belong to distinct, valid registrations.
           </p>
           {stage === 6 && (
-            <button className="btn primary" onClick={verify} disabled={busy}>
+            <button className="btn" onClick={verify} disabled={busy}>
               Verify the election
             </button>
           )}
@@ -676,7 +692,7 @@ function Demo() {
                         <b>{t.title}</b>
                         <small>{t.who}</small>
                       </span>
-                      <button className="btn small" onClick={() => tamper(t.id)} disabled={busy || !!r}>
+                      <button className="btn btn-line btn-s" onClick={() => tamper(t.id)} disabled={busy || !!r}>
                         {r ? "Done" : "Tamper and re-verify"}
                       </button>
                       {r && (
@@ -695,13 +711,13 @@ function Demo() {
                 Download this election's record and your receipt. The ChunavIQ Python verifier, written separately, checks the same record:{" "}
                 <code>chunaviq verify record --expect-manifest-hash {short(e!.mh, 8)}</code>
               </p>
-              <button className="btn" onClick={download}>
+              <button className="btn btn-line" onClick={download}>
                 Download the record
               </button>
             </>
           )}
         </section>
-      </main>
+      </div>
 
       <aside className="record" aria-labelledby="rec">
         <h2 id="rec">Public record</h2>
@@ -728,7 +744,9 @@ function Demo() {
           <p className="meta">Empty until you start an election. Everything any party publishes appears here, in order, and can never be changed.</p>
         )}
       </aside>
-    </div>
+      </div>
+      </div>
+    </main>
   );
 }
 

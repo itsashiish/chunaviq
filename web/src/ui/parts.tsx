@@ -1,7 +1,7 @@
 import type { Check } from "../engine/verifier";
 
 export function Symbol({ kind }: { kind: string }) {
-  const s = { fill: "none", stroke: "#1b1d21", strokeWidth: 3 } as const;
+  const s = { fill: "none", stroke: "currentColor", strokeWidth: 4 } as const;
   return (
     <svg className="sym" viewBox="0 0 40 40" aria-hidden="true">
       {kind === "circle" && <circle cx="20" cy="20" r="13" {...s} />}

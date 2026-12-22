@@ -113,11 +113,17 @@ export function Evidence() {
     ["Full re-verification on 2,000 cores", "full_reverify_h", " h"],
   ];
   return (
-    <main className="page">
-      <h1>Evidence</h1>
+    <main className="page grow">
+      <header className="room room-mint">
+        <div className="wrap page-head">
+      <h1 className="huge">Evidence</h1>
       <p className="lede">
         Every claim about scale and resilience comes from a run you can repeat. Results are published as raw files; this page only displays them.
       </p>
+        </div>
+      </header>
+      <div className="room room-paper">
+        <div className="wrap page-body">
       <p>
         The research paper describing the design and these results:{" "}
         <a href="https://doi.org/10.5281/zenodo.23447533">ChunavIQ (preprint, 2026)</a>. The code and data behind it are
@@ -178,6 +184,8 @@ export function Evidence() {
       <p>
         <a href="/report/">The 10,000-voter evidence run, verified</a>
       </p>
+        </div>
+      </div>
     </main>
   );
 }

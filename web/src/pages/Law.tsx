@@ -81,13 +81,19 @@ const ROWS: Row[] = [
 
 export function Law() {
   return (
-    <main className="page">
-      <h1>The law that would be needed</h1>
+    <main className="page grow">
+      <header className="room room-sun">
+        <div className="wrap page-head">
+      <h1 className="huge">The law that <em>would be needed</em></h1>
       <p className="lede">
         Software readiness is not legal authority. In India, only the Election Commission (for Parliament, State legislatures and the offices of President
         and Vice-President) or a State Election Commission (for panchayats and municipalities) can decide how votes are cast, and only under laws made by
         Parliament or a State legislature. Today no law provides for voting over the internet in those elections.
       </p>
+        </div>
+      </header>
+      <div className="room room-paper">
+        <div className="wrap page-body">
       <p className="note">
         This is an orientation for discussion, not legal advice. Check the current text of every provision with qualified counsel before relying on it.
       </p>
@@ -166,6 +172,8 @@ export function Law() {
           <a href="https://www.scobserver.in/reports/vvpat-vote-verification-judgement-summary/">Supreme Court Observer: VVPAT judgment summary (2024)</a>
         </li>
       </ul>
+        </div>
+      </div>
     </main>
   );
 }

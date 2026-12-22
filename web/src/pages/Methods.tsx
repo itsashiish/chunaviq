@@ -126,12 +126,18 @@ const STAGES: Stage[] = [
 
 export function Methods() {
   return (
-    <main className="page">
-      <h1>How it works</h1>
+    <main className="page grow">
+      <header className="room room-lilac">
+        <div className="wrap page-head">
+      <h1 className="huge">How it <em>works</em></h1>
       <p className="lede">
         Every method and algorithm ChunavIQ uses, in the order an election uses them. Each row says what it protects. File and test names point to the
         code; references point to the original work.
       </p>
+        </div>
+      </header>
+      <div className="room room-paper">
+        <div className="wrap page-body">
       <nav className="toc" aria-label="Stages">
         {STAGES.map((s) => (
           <a key={s.id} href={`#/methods/${s.id}`} onClick={(ev) => (ev.preventDefault(), document.getElementById(s.id)?.scrollIntoView())}>
@@ -176,6 +182,8 @@ export function Methods() {
           <li>A malware-infected phone that also hides from Benaloh challenges can change a vote; device diversity and challenges reduce, not remove, this.</li>
         </ul>
       </section>
+        </div>
+      </div>
     </main>
   );
 }
