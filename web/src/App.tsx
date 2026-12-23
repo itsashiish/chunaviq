@@ -8,7 +8,7 @@ import { Pool } from "./engine/pool";
 import { verifyReceipt, verifyRecord, type Report } from "./engine/verifier";
 import type { WireCtx } from "./engine/worker";
 import { Checks, InkMark, Progress, short, Symbol, tick } from "./ui/parts";
-import { Bar, Cursor, QuietFooter, useLights } from "./oglic/kit";
+import { Bar, Cursor, Footer, useLights } from "./oglic/kit";
 import { Evidence } from "./pages/Evidence";
 import { Law } from "./pages/Law";
 import { Methods } from "./pages/Methods";
@@ -72,7 +72,7 @@ export default function App() {
         </nav>
       </div>
       {page === "methods" ? <Methods /> : page === "law" ? <Law /> : page === "evidence" ? <Evidence /> : <Demo />}
-      <QuietFooter promise="Cast it. Check it. The whole election runs in this tab, and nothing is sent anywhere.">
+      <Footer mute lights={lights} promise="Cast it. Check it. The whole election runs in this tab, and nothing is sent anywhere.">
         <p>
           ChunavIQ is a research prototype. It is not certified or authorised for any public election; in India only the Election Commission or a State
           Election Commission, under laws made by Parliament or a State legislature, can authorise a voting method. See <a href="#/law">the law needed</a>.
@@ -82,7 +82,7 @@ export default function App() {
           <a href="https://github.com/itsashiish/chunaviq">Source code</a> ·{" "}
           <a href="https://doi.org/10.5281/zenodo.23442948">Code archive, DOI 10.5281/zenodo.23442948</a>
         </p>
-      </QuietFooter>
+      </Footer>
       <Cursor />
     </div>
   );

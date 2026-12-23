@@ -205,10 +205,31 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
 @media print { .cur, .bar-at { display: none; } }
 .lost-say { display: grid; justify-items: start; gap: 1.5rem; margin-top: 2rem; font-size: 1.25rem; }
 
-/* ---------------- Two tools that go well with this one ---------------- */
-.kit-next { margin-top: 2.25rem; border-top: 3px solid var(--k); }
-.kit-next p { padding-top: 0.9rem; font-weight: 600; }
-.oglic .kit-next a { display: grid; gap: 0 2rem; align-items: baseline; padding-block: 0.9rem 1rem; border-bottom: 3px solid var(--k); text-decoration: none; transition: padding 160ms ease; }
-.kit-next b { font-size: clamp(1.75rem, 3.4vw, 3rem); font-weight: 700; line-height: 1.1; letter-spacing: -0.045em; }
-.kit-next a:hover, .kit-next a:focus-visible { background: var(--k); color: var(--g) !important; padding-inline: 1rem; }
-@media (min-width: 700px) { .oglic .kit-next a { grid-template-columns: 1fr 1fr; } }
+/* ---------------- The small button beside the bar: two tools that go well with this one ---------------- */
+.bar-at { gap: 8px; }
+.bar-at:has(.mate)::before { content: ""; flex: 0 1000 52px; } /* keeps the bar itself in the middle */
+.bar-at > .bar:not(.mate) { min-width: 0; }
+.mate { position: relative; flex: none; width: 52px; }
+.mate > summary { position: absolute; inset: 0; border-radius: 8px; }
+:is(.mate, .ed-mate) > summary { display: grid; place-items: center; list-style: none; cursor: pointer; }
+:is(.mate, .ed-mate) > summary::-webkit-details-marker { display: none; }
+:is(.mate, .ed-mate) > summary:focus-visible { outline: 3px solid currentColor; outline-offset: -5px; }
+.ed-mate { position: relative; flex: none; border-radius: 6px; color: var(--k); }
+.ed-mate > summary { width: 42px; height: 42px; border-radius: 6px; }
+.ed-mate > summary:hover { background: var(--h); }
+.ed-mate[open] > summary { background: var(--k); color: var(--g); }
+.mate-ic circle { transition: transform 320ms cubic-bezier(0.3, 1.5, 0.5, 1); }
+:is(.mate, .ed-mate):is([open], :hover) .mate-ic circle:first-child { transform: translateX(2.5px); }
+:is(.mate, .ed-mate):is([open], :hover) .mate-ic circle:last-child { transform: translateX(-2.5px); }
+.mate-panel { --pg: var(--bar, #1800ad); --pk: var(--bar-text, #fff); position: absolute; z-index: 50; top: calc(100% + 10px); right: 0; width: min(20rem, calc(100vw - 76px)); padding: 0.9rem 6px 6px; border-radius: 8px; background: var(--pg); color: var(--pk); box-shadow: 0 0 0 2px var(--pk); text-align: left; font-family: var(--sans); font-size: 1rem; line-height: 1.4; letter-spacing: 0; transform-origin: calc(100% - 24px) 0; animation: mate 220ms cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+.ed-mate .mate-panel { --pg: var(--k); --pk: var(--g); box-shadow: 0 0 0 2px var(--g); }
+.mate-panel p { margin: 0 0 0.35rem; padding-inline: 0.7rem; font-size: 0.9375rem; font-weight: 500; }
+.mate-panel.mate-panel.mate-panel a { display: block; min-height: 0; padding: 0.55rem 0.7rem 0.65rem; border-radius: 5px; color: inherit; text-decoration: none; white-space: normal; font-size: 0.9375rem; font-weight: 400; }
+.mate-panel.mate-panel.mate-panel a:is(:hover, :focus-visible) { background: var(--pk); color: var(--pg); }
+.mate-panel b { display: block; font-size: 1.375rem; font-weight: 700; line-height: 1.15; letter-spacing: -0.035em; }
+@keyframes mate { from { opacity: 0; transform: scale(0.92) translateY(-6px); } }
+@media (max-width: 640px) { .mate { width: 46px; } .bar-at { gap: 6px; } }
+@media (max-width: 480px) { .bar-at:has(.mate) .bar-row > * { flex: none; } .oglic .bar-at:has(.mate) .bar-row > :is(a, button):not(.bar-home, .bar-ic) { padding-inline: 0.5rem; } }
+@media (max-width: 380px) { .oglic .bar-at:has(.mate) .bar-row > :is(a, button):not(.bar-home, .bar-ic) { padding-inline: 0.4rem; } .bar-at:has(.mate) .bar-ic { width: 36px; } .bar-at:has(.mate) .bar-name { padding-inline: 0.2rem 0.4rem; } .mate { width: 40px; } .bar-at { gap: 5px; padding-inline: 6px; } }
+@media print { .ed-mate { display: none; } }
+@media (prefers-reduced-motion: reduce) { .mate-panel { animation: none; } .mate-ic circle { transition: none; } }

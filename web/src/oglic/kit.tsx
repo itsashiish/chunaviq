@@ -145,7 +145,7 @@ export function OglicMark() {
 
 /** Dresses the bar in the opposite colours of whatever room is underneath it. */
 function useChameleon() {
-  const ref = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     if (typeof requestAnimationFrame === "undefined") return; // test environments
     const bar = ref.current;
@@ -249,6 +249,51 @@ export function LampIcon({ dark }: { dark: boolean }) {
   );
 }
 
+/** A small button beside the bar. It opens two other tools that go well with this one (see next.ts). */
+export function More({ className = "ed-mate" }: { className?: string }) {
+  const ref = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const away = (e: Event) => {
+      const el = ref.current;
+      if (el?.open && !el.contains(e.target as Node)) el.open = false;
+    };
+    const esc = (e: KeyboardEvent) => {
+      const el = ref.current;
+      if (e.key !== "Escape" || !el?.open) return;
+      el.open = false;
+      el.querySelector("summary")?.focus();
+    };
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("focusin", away);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("focusin", away);
+      document.removeEventListener("keydown", esc);
+    };
+  }, []);
+  if (!NEXT.length) return null;
+  return (
+    <details ref={ref} className={className}>
+      <summary aria-label="Tools that go well with this" title="Goes well with this">
+        <svg className="mate-ic" width="26" height="20" viewBox="0 0 26 20" aria-hidden="true">
+          <circle cx="8" cy="10" r="7" fill="currentColor" />
+          <circle cx="18" cy="10" r="5.75" fill="none" stroke="currentColor" strokeWidth="2.5" />
+        </svg>
+      </summary>
+      <div className="mate-panel">
+        <p>Goes well with this</p>
+        {NEXT.map((n) => (
+          <a key={n.href} href={n.href} target="_blank" rel="noopener">
+            <b>{n.name}</b>
+            {n.line}
+          </a>
+        ))}
+      </div>
+    </details>
+  );
+}
+
 export function Bar({
   name,
   lights,
@@ -260,8 +305,8 @@ export function Bar({
 }) {
   const ref = useChameleon();
   return (
-    <header className="bar-at">
-      <div ref={ref} className="bar">
+    <header ref={ref} className="bar-at">
+      <div className="bar">
         <div className="bar-row">
           <a className="bar-home" href="https://oglic.com" aria-label="Oglic, all tools">
             <OglicMark />
@@ -282,6 +327,7 @@ export function Bar({
         </div>
         <PageRuler />
       </div>
+      <More className="bar mate" />
     </header>
   );
 }
@@ -322,24 +368,11 @@ const arc = (from: number, to: number) => {
   return `M ${at(from)} A 106 106 0 ${to - from > 180 ? 1 : 0} 1 ${at(to)}`;
 };
 
-/** Two other tools that go well with this one. The list for each tool is in next.ts. */
-function Next() {
-  if (!NEXT.length) return null;
-  return (
-    <nav className="kit-next" aria-label="Goes well with this">
-      <p>Goes well with this</p>
-      {NEXT.map((n) => (
-        <a key={n.href} href={n.href}>
-          <b>{n.name}</b>
-          <span>{n.line}</span>
-        </a>
-      ))}
-    </nav>
-  );
-}
-
-/** The Oglic wordmark. Every letter does something, as it does on oglic.com. */
-export function Footer({ lights, promise }: { lights?: Lights; promise: string }) {
+/**
+ * The Oglic wordmark. Every letter does something, as it does on oglic.com.
+ * `mute` keeps the handpan silent. Anything else the tool has to say (a disclaimer, sources) goes in as children.
+ */
+export function Footer({ lights, promise, mute, children }: { lights?: Lights; promise: string; mute?: boolean; children?: ReactNode }) {
   const idle = "Five letters. All of them work.";
   const [say, setSay] = useState(idle);
   const [hit, setHit] = useState({ note: -1, n: 0 });
@@ -366,9 +399,9 @@ export function Footer({ lights, promise }: { lights?: Lights; promise: string }
         : Math.hypot(x, y) < 0.2
           ? 0
           : 1 + (Math.round((Math.atan2(y, x) * 4) / Math.PI + 8) % 8);
-    strike(NOTES[note] ?? 220);
+    if (!mute) strike(NOTES[note] ?? 220);
     setHit((h) => ({ note, n: h.n + 1 }));
-    setSay("The O is a handpan. Play around the ring.");
+    setSay(mute ? "The O is a handpan. It's on mute here." : "The O is a handpan. Play around the ring.");
   };
   const squash = (e: ReactMouseEvent<HTMLButtonElement>) => {
     if (motionAllowed())
@@ -397,7 +430,7 @@ export function Footer({ lights, promise }: { lights?: Lights; promise: string }
     <footer className="room room-indigo kit-foot">
       <div className="wrap">
         <p className="lede">{promise}</p>
-        <Next />
+        {children && <div className="kit-small">{children}</div>}
         <div className="kit-word">
           <button
             type="button"
@@ -502,47 +535,6 @@ export function Footer({ lights, promise }: { lights?: Lights; promise: string }
         <p className="kit-say" role="status">
           {say}
         </p>
-        <div className="kit-end">
-          <span style={{ paddingBlock: 10 }}>Made by Oglic, a small independent studio.</span>
-          <nav aria-label="Oglic">
-            <a href="https://oglic.com/#tools">All tools</a>
-            <a href="https://oglic.com/about">About</a>
-            <a href="https://oglic.com/privacy">Privacy</a>
-          </nav>
-        </div>
-      </div>
-    </footer>
-  );
-}
-
-/**
- * The same wordmark for the tools people open on a hard day: no sounds, no lines, just a way home.
- * Anything the tool has to say (a disclaimer, sources) goes in as children.
- */
-export function QuietFooter({ promise, children }: { promise: string; children?: ReactNode }) {
-  const letter = (w: number, art: ReactNode) => (
-    <span style={{ flex: `${w} 1 0`, minWidth: 0 }}>
-      <svg viewBox={`0 0 ${w} 300`} aria-hidden="true">
-        {art}
-      </svg>
-    </span>
-  );
-  return (
-    <footer className="room room-indigo kit-foot">
-      <div className="wrap">
-        <p className="lede">{promise}</p>
-        <Next />
-        {children && <div className="kit-small">{children}</div>}
-        <a className="kit-word" href="https://oglic.com/#tools" aria-label="All tools on oglic.com">
-          {letter(300, <circle cx="150" cy="150" r="104" fill="none" stroke="var(--k)" strokeWidth="92" />)}
-          {letter(
-            214,
-            <path transform="scale(0.7832) translate(-13.6875 355.7031)" fill="var(--k)" d={G_PATH} />,
-          )}
-          {letter(200, <path d="M0 0H86V214H200V300H0Z" fill="var(--k)" />)}
-          {letter(120, <rect x="17" width="86" height="300" fill="var(--k)" />)}
-          {letter(270, <path d={arc(38, 322)} fill="none" stroke="var(--k)" strokeWidth="88" />)}
-        </a>
         <div className="kit-end">
           <span style={{ paddingBlock: 10 }}>Made by Oglic, a small independent studio.</span>
           <nav aria-label="Oglic">
