@@ -26,28 +26,21 @@ export function motionAllowed() {
 
 /** Runs in <head> before anything is painted, so the page never flashes the wrong theme. */
 export const themeScript = (key: string) =>
-  `try{var t=localStorage.getItem(${JSON.stringify(key)});if(t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}`;
+  `try{var t=localStorage.getItem(${JSON.stringify(key)});if(t==="dark")document.documentElement.classList.add("dark")}catch(e){}`;
 
-/** Light or dark: the visitor's choice if they made one, otherwise whatever the device uses. */
+/** Lights on for a first visit, whatever the device uses; after that, whatever the visitor chose. */
 export function useLights(key: string) {
   const [dark, setDark] = useState(false);
   useEffect(() => {
-    // optional: test environments have no matchMedia
-    const device = window.matchMedia?.("(prefers-color-scheme: dark)");
-    const read = () => {
-      let saved: string | null = null;
-      try {
-        saved = localStorage.getItem(key);
-      } catch {
-        /* storage unavailable */
-      }
-      const next = saved === "dark" || (saved !== "light" && !!device?.matches);
-      document.documentElement.classList.toggle("dark", next);
-      setDark(next);
-    };
-    read();
-    device?.addEventListener("change", read);
-    return () => device?.removeEventListener("change", read);
+    let saved: string | null = null;
+    try {
+      saved = localStorage.getItem(key);
+    } catch {
+      /* storage unavailable */
+    }
+    const next = saved === "dark";
+    document.documentElement.classList.toggle("dark", next);
+    setDark(next);
   }, [key]);
   const flip = useCallback(() => {
     const next = !document.documentElement.classList.contains("dark");

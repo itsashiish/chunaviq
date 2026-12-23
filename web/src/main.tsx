@@ -9,7 +9,7 @@ import App from "./App";
 // Set before the first paint. A script in the page itself would be refused by the site's security policy.
 try {
   const t = localStorage.getItem("oglic-theme");
-  document.documentElement.classList.toggle("dark", t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches));
+  document.documentElement.classList.toggle("dark", t === "dark");
 } catch {
   /* storage unavailable */
 }
