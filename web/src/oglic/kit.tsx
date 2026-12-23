@@ -12,6 +12,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
+import { NEXT } from "./next";
 
 export const FONTS =
   "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&family=Instrument+Serif:ital@1&display=swap";
@@ -321,6 +322,22 @@ const arc = (from: number, to: number) => {
   return `M ${at(from)} A 106 106 0 ${to - from > 180 ? 1 : 0} 1 ${at(to)}`;
 };
 
+/** Two other tools that go well with this one. The list for each tool is in next.ts. */
+function Next() {
+  if (!NEXT.length) return null;
+  return (
+    <nav className="kit-next" aria-label="Goes well with this">
+      <p>Goes well with this</p>
+      {NEXT.map((n) => (
+        <a key={n.href} href={n.href}>
+          <b>{n.name}</b>
+          <span>{n.line}</span>
+        </a>
+      ))}
+    </nav>
+  );
+}
+
 /** The Oglic wordmark. Every letter does something, as it does on oglic.com. */
 export function Footer({ lights, promise }: { lights?: Lights; promise: string }) {
   const idle = "Five letters. All of them work.";
@@ -380,6 +397,7 @@ export function Footer({ lights, promise }: { lights?: Lights; promise: string }
     <footer className="room room-indigo kit-foot">
       <div className="wrap">
         <p className="lede">{promise}</p>
+        <Next />
         <div className="kit-word">
           <button
             type="button"
@@ -513,6 +531,7 @@ export function QuietFooter({ promise, children }: { promise: string; children?:
     <footer className="room room-indigo kit-foot">
       <div className="wrap">
         <p className="lede">{promise}</p>
+        <Next />
         {children && <div className="kit-small">{children}</div>}
         <a className="kit-word" href="https://oglic.com/#tools" aria-label="All tools on oglic.com">
           {letter(300, <circle cx="150" cy="150" r="104" fill="none" stroke="var(--k)" strokeWidth="92" />)}

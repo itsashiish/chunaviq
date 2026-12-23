@@ -204,3 +204,11 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
 }
 @media print { .cur, .bar-at { display: none; } }
 .lost-say { display: grid; justify-items: start; gap: 1.5rem; margin-top: 2rem; font-size: 1.25rem; }
+
+/* ---------------- Two tools that go well with this one ---------------- */
+.kit-next { margin-top: 2.25rem; border-top: 3px solid var(--k); }
+.kit-next p { padding-top: 0.9rem; font-weight: 600; }
+.oglic .kit-next a { display: grid; gap: 0 2rem; align-items: baseline; padding-block: 0.9rem 1rem; border-bottom: 3px solid var(--k); text-decoration: none; transition: padding 160ms ease; }
+.kit-next b { font-size: clamp(1.75rem, 3.4vw, 3rem); font-weight: 700; line-height: 1.1; letter-spacing: -0.045em; }
+.kit-next a:hover, .kit-next a:focus-visible { background: var(--k); color: var(--g) !important; padding-inline: 1rem; }
+@media (min-width: 700px) { .oglic .kit-next a { grid-template-columns: 1fr 1fr; } }
